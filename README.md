@@ -92,7 +92,7 @@ Read in their source or documentation, December 2026. An empty cell means that w
 
 | | Locked, fenced memory | Stays where it is | Wipes the stack | Clears registers | Wipes in a crash |
 |---|---|---|---|---|---|
-| **cinders** 0.1 | yes | yes, held by a socket | all of its own | yes | yes |
+| [**`cinders`**](https://crates.io/crates/cinders) 0.1 | yes | yes, held by a socket | all of its own | yes | yes |
 | [`guarded-memory`](https://crates.io/crates/guarded-memory) 2.0 | yes, and unreadable between uses | yes, where it gets `memfd_secret` | | | |
 | [`memsafe`](https://crates.io/crates/memsafe) 1.1 | yes, and unreadable between uses | | | | |
 | [`shrouded`](https://crates.io/crates/shrouded) 0.2 | yes, and unreadable between uses | | | | |
