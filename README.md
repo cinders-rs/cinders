@@ -16,10 +16,14 @@ use cinders::{ending, Vault};
 // 32 bytes of locked state, and a locked stack of 32 KB to work on it.
 let mut vault = Vault::new(32 * 1024, || [0u8; 32])?;
 
-vault.run(|key| make_a_key(key));               // runs on the locked stack, which is wiped afterwards
-let tag = vault.run(|key| sign(key, message));  // only what is returned comes out
+// Runs on the locked stack, which is wiped afterwards.
+vault.run(|key| make_a_key(key));
 
-// Optional: from now on every way out of the process, crashes included, wipes the vault first.
+// Only what is returned comes out.
+let tag = vault.run(|key| sign(key, message));
+
+// Optional: from now on, crashes and every other way out
+// that can be caught wipe the vault first.
 ending::install(&vault, ending::Plan::default());
 ```
 
