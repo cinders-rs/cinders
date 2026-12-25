@@ -1,4 +1,4 @@
-//! Runs code that handles secrets on memory of its own, and leaves nothing behind.
+//! Runs code that handles secrets in its own locked memory, and wipes what that code leaves behind.
 //!
 //! `zeroize` and its like look after a *variable*. But a computation leaves copies where no variable names them: on the
 //! stack below a call that has returned, in registers, in what the kernel saved of them when the thread was paused, on
@@ -38,6 +38,11 @@ compile_error!("cinders knows the registers of x86-64, arm64 and armv7 only");
 
 #[cfg(any(test, doctest))]
 extern crate std;
+
+// So that the example in the README keeps compiling.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+mod readme {}
 
 pub mod ending;
 mod region;

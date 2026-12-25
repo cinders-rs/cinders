@@ -5,34 +5,54 @@
   </picture>
 </p>
 
-<p align="center"><b>Locked, guarded, then gone.</b></p>
+<p align="center"><b>Locked, guarded, then gone.</b><br>For Linux and Android.</p>
 
-cinders runs code that handles secrets on memory of its own, and wipes what that code leaves behind: on the stack, in
-registers, in a crash handler, in the page the kernel moved your key away from.
+<p align="center">
+  <a href="https://crates.io/crates/cinders"><img alt="crates.io" src="https://img.shields.io/crates/v/cinders"></a>
+  <a href="https://docs.rs/cinders"><img alt="documentation" src="https://img.shields.io/docsrs/cinders"></a>
+  <a href="https://github.com/cinders-rs/cinders/actions/workflows/ci.yml"><img alt="checks" src="https://github.com/cinders-rs/cinders/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+</p>
 
-```rust
-use cinders::{ending, Vault};
-
-// 32 bytes of locked state, and a locked stack of 32 KB to work on it.
-let mut vault = Vault::new(32 * 1024, || [0u8; 32])?;
-
-// Runs on the locked stack, which is wiped afterwards.
-vault.run(|key| make_a_key(key));
-
-// Only what is returned comes out.
-let tag = vault.run(|key| sign(key, message));
-
-// Optional: from now on, crashes and every other way out
-// that can be caught wipe the vault first.
-ending::install(&vault, ending::Plan::default());
+```sh
+cargo add cinders
 ```
 
-Read the [limits](#limits) before you rely on it.
+cinders runs code that handles secrets in its own locked memory, and wipes what that code leaves behind: on the stack, in
+registers, in a crash handler, in the page the kernel moved your key away from.
+
+```rust,no_run
+use std::{error::Error, fs::File, io::Read};
+
+use cinders::{ending, Vault};
+
+fn sign(_key: &[u8; 32], _message: &[u8]) -> [u8; 32] {
+    todo!("your own code")
+}
+
+fn main() -> Result<(), Box<dyn Error>> {
+    // 32 bytes of locked state, and a locked stack of 32 KB.
+    let mut vault = Vault::new(32 * 1024, || [0u8; 32])?;
+
+    // Optional: from now on, crashes and every other way out
+    // that can be caught wipe the vault first.
+    ending::install(&vault, ending::Plan::default());
+
+    // Runs on the locked stack, which is wiped afterwards.
+    vault.run(|key| File::open("/dev/urandom")?.read_exact(key))?;
+
+    // Only what is returned comes out.
+    let tag = vault.run(|key| sign(key, b"message"));
+    println!("{tag:x?}");
+    Ok(())
+}
+```
+
+Read the [limits](#limits) before you rely on it. The interface is described on [docs.rs](https://docs.rs/cinders).
 
 ## Why a wiped variable is not enough
 
-`zeroize` and its like wipe a *variable*. A computation leaves copies where no variable names them. We met keys in the first
-five of these places ourselves, in tests of our own or by searching all of an emulator's memory after a program had ended:
+`zeroize` and its like wipe a *variable*. A computation leaves copies where no variable names them. We found keys left in
+the first five of these places, in tests of our own or by searching all of an emulator's memory after a program had ended:
 
 | Where a key stays | What cinders does |
 |---|---|
@@ -40,8 +60,8 @@ five of these places ourselves, in tests of our own or by searching all of an em
 | Registers | Clears them after each call: the vector registers, and the general ones a call may leave anything in |
 | The kernel's copy of a paused thread's registers | Pauses once with cleared registers, so that the copy is replaced |
 | A crash handler's stack, where the kernel puts every register | Wipes it, inside the handler |
-| The old place of a page the kernel moved. **`mlock` does not prevent that** | Holds the pages in place, through a socket with a message that refers to them |
-| A core dump, or a child process | Leaves the memory out of dumps, and empty in a child |
+| The old place of a page the kernel moved. **`mlock` does not prevent that** | Puts a reference to the pages into a socket. The kernel does not move a page while something else still refers to it |
+| A core dump, or a child process | Keeps the memory out of core dumps, and empty in a child process |
 | Swap | Locks it |
 
 **All or nothing.** If the system refuses one of these, so does cinders, and it says which. It compiles for Linux and Android on
