@@ -114,6 +114,9 @@ default before Linux 6.5, and we have not tried whether Android offers it to app
 - **`SIGKILL` and power loss.** Nobody can wipe then. Android, or Linux when memory runs out, can kill a program at any moment.
 - **Other ways out that ask nobody**: `_exit`, `execve`, real-time signals, and on Android `SIGQUIT` and `SIGUSR1`, which its runtime uses.
   A fault on a thread without a stack for signal handlers, too: glibc gives none to threads that C code starts.
+- **A thread that was started on the vault's stack** (`pthread_attr_setstack`). glibc keeps memory there that the thread shares
+  with the kernel (rseq). Recent Linux kernels kill a process that zeroes it, before the ending is complete. Use `Vault::run` or
+  `enter`, which move a thread there that has its own stack.
 - **The crash handler's own stack is not locked.** For the moment that it takes to wipe it, the registers are in ordinary memory.
 - **What leaves the vault**: what a closure captures or returns, and what it puts on the heap. A library that allocates keys on
   the heap still leaves them there.

@@ -21,6 +21,11 @@
 //! made on a stack it was given keeps its control block at the top of it (glibc), and `close` or `nanosleep` read that
 //! block: zero by then, so they fault, and the pipe would close only with the exit, not before it.
 //!
+//! **Do not start a thread on the vault's stack**, all the same (`pthread_attr_setstack`). What glibc shares with the kernel
+//! (rseq) lies in that block too, and recent Linux kernels kill a process that has zeroed it, before the ending is
+//! complete. [`Vault::run`] and [`enter`](crate::enter) move a thread there that has its own stack, so nothing of the kind
+//! is on it.
+//!
 //! **What it takes.** The process's signal handlers. On Android, `SIGQUIT` and `SIGUSR1` are left to the runtime,
 //! which uses them.
 //!
