@@ -5,11 +5,12 @@ edition = "2021"
 rust-version = "1.95"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/cinders-rs/cinders"
+documentation = "https://docs.rs/cinders"
 readme = "README.md"
 keywords = ["secrets", "zeroize", "memory", "mlock", "security"]
 categories = ["cryptography", "memory-management", "no-std", "os::unix-apis"]
 exclude = ["/rust-toolchain.toml", "/rustfmt.toml", "/residue", "/.github", "/assets"]
-description = "Locked, guarded, then gone: runs code that handles secrets on memory of its own, and wipes the stack, registers and crash handlers after it."
+description = "Locked, guarded, then gone: runs code that handles secrets in its own locked memory, and wipes the stack, registers and crash handlers after it."
 
 # Its own workspace, so that nothing else can change what is built here.
 [workspace]
