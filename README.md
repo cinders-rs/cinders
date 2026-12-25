@@ -27,7 +27,7 @@ let tag = vault.run(|key| sign(key, message));
 ending::install(&vault, ending::Plan::default());
 ```
 
-> **Young.** This is a first release that nobody independent has reviewed. Read the [limits](#limits) before you rely on it.
+Read the [limits](#limits) before you rely on it.
 
 ## Why a wiped variable is not enough
 
