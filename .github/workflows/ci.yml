@@ -1,0 +1,31 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm] # x86-64 and arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: rustup show active-toolchain || rustup toolchain install
+      - run: cargo fmt --check && cargo fmt --check --manifest-path residue/Cargo.toml
+      - run: cargo test --locked
+      - run: cargo test --release --locked
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --release --locked --manifest-path residue/Cargo.toml
+  other-processors:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: rustup show active-toolchain || rustup toolchain install
+      - run: rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android armv7-unknown-linux-gnueabihf
+      - run: |
+          for t in aarch64-linux-android armv7-linux-androideabi x86_64-linux-android armv7-unknown-linux-gnueabihf; do
+            cargo clippy --all-targets --locked --target "$t" -- -D warnings
+          done

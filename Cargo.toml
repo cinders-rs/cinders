@@ -1,0 +1,33 @@
+[package]
+name = "cinders"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.95"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/cinders-rs/cinders"
+readme = "README.md"
+keywords = ["secrets", "zeroize", "memory", "mlock", "security"]
+categories = ["cryptography", "memory-management", "no-std", "os::unix-apis"]
+exclude = ["/rust-toolchain.toml", "/rustfmt.toml", "/residue", "/.github", "/assets"]
+description = "Locked, guarded, then gone: runs code that handles secrets on memory of its own, and wipes the stack, registers and crash handlers after it."
+
+# Its own workspace, so that nothing else can change what is built here.
+[workspace]
+
+[dependencies]
+libc = { version = "0.2.192", default-features = false }
+
+[features]
+# For tests alone: what is left at the end of a process can be looked at, and the wiping can be turned off to prove that a
+# test would notice. Its marker (`TESTING`) is in every build that has it, so that a release can be checked for it.
+testing = []
+
+[dev-dependencies]
+cinders = { path = ".", features = ["testing"] }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(cinders_sanitized)"] }
+
+[profile.release]
+panic = "abort"
+overflow-checks = true

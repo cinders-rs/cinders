@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a leak or memory unsafety
+    url: https://github.com/cinders-rs/cinders/security/advisories/new
+    about: Privately, please. Not in a public issue.

@@ -1,0 +1,19 @@
+[package]
+name = "residue"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.95"
+publish = false
+license = "MIT OR Apache-2.0"
+description = "Searches a whole emulator, memory, swap, logs and files, for the secrets a program had."
+
+[workspace]
+
+[dependencies]
+libc = { version = "0.2.192", default-features = false }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
