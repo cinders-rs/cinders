@@ -13,11 +13,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - run: rustup show active-toolchain || rustup toolchain install
-      - run: cargo fmt --check && cargo fmt --check --manifest-path residue/Cargo.toml
+      - run: cargo fmt --check && cargo fmt --check --manifest-path residue/Cargo.toml && cargo fmt --check --manifest-path demo/Cargo.toml
       - run: cargo test --locked
       - run: cargo test --release --locked
       - run: cargo clippy --all-targets --locked -- -D warnings
       - run: cargo test --release --locked --manifest-path residue/Cargo.toml
+      - run: cargo clippy --locked --manifest-path demo/Cargo.toml -- -D warnings
+      - run: cargo run --release --locked --manifest-path demo/Cargo.toml # fails if anything is left with cinders
   other-processors:
     runs-on: ubuntu-latest
     steps:

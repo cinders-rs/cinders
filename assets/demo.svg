@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 432" width="820" height="432" role="img" aria-label="The demo's output. Without cinders all 32 bytes of the key are found in memory, right after the words expand 32-byte k. With cinders none is.">
+<title>What the demo prints</title>
+<style>
+.t{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono","Liberation Mono",monospace;fill:#F6F2EC}
+.a{fill:#8A817A} .e{fill:#F08A4B;font-weight:700;animation:g 2.8s ease-in-out infinite}
+@keyframes g{50%{fill:#FFC08A}}
+@media (prefers-reduced-motion:reduce){.e{animation:none}}
+</style>
+<rect width="820" height="432" rx="12" fill="#1B1817"/>
+<circle cx="26" cy="24" r="6" fill="#BC3A16"/><circle cx="46" cy="24" r="6" fill="#4A423D"/><circle cx="66" cy="24" r="6" fill="#4A423D"/>
+<text x="22" y="66" class="t" xml:space="preserve"><tspan class="e">$</tspan> cargo run --release</text>
+<text x="22" y="86" class="t" xml:space="preserve">  Encrypt a message, wipe the key, then search all of our own memory for it.</text>
+<text x="22" y="126" class="t" xml:space="preserve">  chacha20poly1305 + zeroize             2540 KB searched</text>
+<text x="22" y="146" class="t" xml:space="preserve">    <tspan class="e">32 of the key&#x27;s 32 bytes are still here:</tspan></text>
+<text x="22" y="186" class="t" xml:space="preserve">    <tspan class="a">7f2fbd966530  65 78 70 61 6e 64 20 33 32 2d 62 79 74 65 20 6b  expand 32-byte k</tspan></text>
+<text x="22" y="206" class="t" xml:space="preserve">    <tspan class="a">7f2fbd966540</tspan>  <tspan class="e">4a 44 91 a0 00 68 32 05 77 16 81 8c a0 ab 82 d5</tspan>  <tspan class="a">JD...h2.w.......</tspan></text>
+<text x="22" y="226" class="t" xml:space="preserve">    <tspan class="a">7f2fbd966550</tspan>  <tspan class="e">e0 a4 84 0c 7a 15 f4 e4 c3 58 b8 1f ae db 8f ee</tspan>  <tspan class="a">....z....X......</tspan></text>
+<text x="22" y="246" class="t" xml:space="preserve">    <tspan class="a">7f2fbd966560  01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ................</tspan></text>
+<text x="22" y="286" class="t" xml:space="preserve">    &quot;expand 32-byte k&quot; is what ChaCha20 puts before every 32-byte key.</text>
+<text x="22" y="306" class="t" xml:space="preserve">    Search memory for those words, and the next 32 bytes are the key.</text>
+<text x="22" y="346" class="t" xml:space="preserve">  the same, run in a cinders::Vault      2608 KB searched</text>
+<text x="22" y="366" class="t" xml:space="preserve">    0 of the key&#x27;s 32 bytes. The 64 KB of stack it worked on:</text>
+<text x="22" y="406" class="t" xml:space="preserve">    <tspan class="a">································································</tspan></text>
+</svg>
