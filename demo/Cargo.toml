@@ -1,0 +1,14 @@
+[package]
+name = "demo"
+version = "0.0.0"
+edition = "2021"
+publish = false
+description = "Encrypts one message with well-known crates, wipes the key, and looks for it in its own memory: once without cinders, once with it."
+
+# Its own workspace: cinders itself keeps its one dependency.
+[workspace]
+
+[dependencies]
+chacha20poly1305 = { version = "0.10.1", default-features = false, features = ["alloc"] }
+cinders = { path = ".." }
+zeroize = "1.9"

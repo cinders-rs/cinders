@@ -13,6 +13,18 @@
   <a href="https://github.com/cinders-rs/cinders/actions/workflows/ci.yml"><img alt="checks" src="https://github.com/cinders-rs/cinders/actions/workflows/ci.yml/badge.svg?branch=main"></a>
 </p>
 
+## You wiped the key. It is still in memory.
+
+```sh
+git clone https://github.com/cinders-rs/cinders && cd cinders/demo && cargo run --release
+```
+
+<img alt="The output of the demo. Without cinders, all 32 bytes of the key are found in memory, right after the words expand 32-byte k. With cinders, none is." src="https://raw.githubusercontent.com/cinders-rs/cinders/main/assets/demo.svg" width="820">
+
+[The demo](https://github.com/cinders-rs/cinders/tree/main/demo) encrypts one message with two well-known crates, used as
+intended, and leaks nothing on purpose. It is no fault of theirs: they wipe the copies they own, and this one belongs to
+nobody. It lies on the stack, below functions that have returned.
+
 ```sh
 cargo add cinders
 ```

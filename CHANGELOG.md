@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+`demo/`: a program that looks for its own key after wiping it, without cinders and with it. The library is unchanged.
+
 ## 0.1.1
 
 Documentation only; the code is that of 0.1.0. New among the limits: do not start a thread on the vault's stack
