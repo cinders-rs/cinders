@@ -25,6 +25,9 @@ git clone https://github.com/cinders-rs/cinders && cd cinders/demo && cargo run 
 intended, and leaks nothing on purpose. It is no fault of theirs: they wipe the copies they own, and this one belongs to
 nobody. It lies on the stack, below functions that have returned.
 
+The picture is from x86-64. On arm64 the same build happened to leave nothing: whether a copy stays depends on the processor, the
+compiler and the version of each crate, and nobody tells you when that changes.
+
 ```sh
 cargo add cinders
 ```
